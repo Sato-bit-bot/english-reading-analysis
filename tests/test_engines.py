@@ -54,6 +54,25 @@ check("kind: weasyprint", r.engine_kind("/usr/local/bin/weasyprint") == "weasypr
 check("kind: weasyprint.exe", r.engine_kind(r"C:\Python311\Scripts\weasyprint.exe") == "weasyprint")
 check("kind: wkhtmltopdf", r.engine_kind("/usr/bin/wkhtmltopdf") == "wkhtmltopdf")
 
+# --- pdf_page_count tolerates non-UTF-8 bytes on Windows consoles -----------
+import shutil
+from unittest import mock
+
+def fake_pdfinfo_run(cmd, **kwargs):
+    # Simulate a localized MiKTeX pdfinfo emitting raw cp936/cp1252 bytes and
+    # a helper that honours encoding/errors kwargs.
+    raw = b"Title: test\nPages: 7\nProducer: \xc2\xfe\n"
+    enc = kwargs.get("encoding") or "utf-8"
+    errs = kwargs.get("errors") or "strict"
+    text = raw.decode(enc, errs) if kwargs.get("text") else raw
+    class R: pass
+    r_obj = R(); r_obj.stdout = text
+    return r_obj
+
+with mock.patch.object(shutil, "which", return_value="/usr/bin/pdfinfo"), \
+     mock.patch.object(r.subprocess, "run", side_effect=fake_pdfinfo_run):
+    check("pdf_page_count survives non-UTF-8 pdfinfo bytes", r.pdf_page_count(tmp / "x.pdf") == 7)
+
 # --- explicit path beats everything ---------------------------------------
 weasy = fake("weasyprint")
 engine = r.find_engine(explicit=weasy)

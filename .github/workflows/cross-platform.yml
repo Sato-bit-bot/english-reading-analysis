@@ -48,6 +48,11 @@ jobs:
       - name: Render each panel state
         run: node tests/state-smoke.mjs
 
+      - name: IELTS vocabulary marking and word-list contract tests
+        run: |
+          node dsh-plugin/sync-skill.mjs
+          node tests/vocab-smoke.mjs
+
       - name: Engine dispatch unit tests
         shell: bash
         run: python tests/test_engines.py

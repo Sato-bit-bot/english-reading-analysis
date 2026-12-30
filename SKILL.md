@@ -1,6 +1,6 @@
 ---
 name: english-reading-analysis
-description: 把英语阅读材料转成中文：逐篇给出原文与中文翻译、题目选项答案、作答对错分析、长难句句法拆解，可输出 A4 打印 PDF。Use when the user supplies an English passage or a scanned/photographed English test paper and asks to translate it into Chinese, get answers with explanations, check a marked paper, or break down difficult sentences.
+description: 把英语阅读材料转成中文：逐篇给出原文与中文翻译、原文标注雅思重点单词并附常见搭配与完整单词表、题目选项答案、作答对错分析、长难句句法拆解，可输出 A4 打印 PDF。Use when the user supplies an English passage or a scanned/photographed English test paper and asks to translate it into Chinese, highlight IELTS vocabulary with collocations and a word list, get answers with explanations, check a marked paper, or break down difficult sentences.
 ---
 
 # 英语阅读分析
@@ -9,13 +9,15 @@ description: 把英语阅读材料转成中文：逐篇给出原文与中文翻�
 
 ```
 文章 N：<主题>
-1. 原文 + 译文
+1. 原文 + 译文            （原文内用 <u class="v"> 青绿下划线标雅思重点词）
 2. 题目 · 选项 · 答案      （原文附题目时才有）
 3. 作答对错分析            （有学生作答或对错标记时才有）
-4. 长难句拆解
+4. 原文笔误与数据说明      （原文确有拼写或数据笔误时才有）
+5. 雅思重点词汇（单词表）   （每篇必有：完整保留，含释义与常见搭配）
+6. 长难句拆解
 ```
 
-多篇文章按顺序重复这套结构。没有的环节直接省略，不要写"无此项"。
+多篇文章按顺序重复这套结构。**「雅思重点词汇（单词表）」每篇必有，不得省略**；其余没有的环节直接省略，不要写"无此项"。
 
 ## 一、取文
 
@@ -30,6 +32,7 @@ description: 把英语阅读材料转成中文：逐篇给出原文与中文翻�
 2. 译文准确优先于文采，保留因果、对比、程度、让步与修饰的挂接关系。
 3. 人名、书名、机构名按通行译法；引语保持引号。
 4. 译文里的口语、俚语按语境译，必要时在拆解里补一句说明（如 `just got served` ≈ 被将了一军）。
+5. **同步标注雅思重点词**：在 `<p class="en">` 里用 `<u class="v">原文词形</u>` 标出本篇单词表收录的重点词与短语（如 `confronted`、`habitats`、`In the face of`），与第五节的单词表一一对应。`<u class="v">` 不放进 `<p class="zh">` 译文，不改写英文原词。
 
 ## 三、题目 · 选项 · 答案
 
@@ -48,7 +51,25 @@ description: 把英语阅读材料转成中文：逐篇给出原文与中文翻�
 4. 收尾给一条结论：正确率、集中失分的题型、下一步建议看哪几段。
 5. 手写答案若为笔迹辨认，注明"按笔迹辨认"。
 
-## 五、长难句拆解
+## 五、雅思重点词汇（单词表）
+
+每篇译文后、长难句拆解前，必须输出独立的「雅思重点词汇」单词表并**完整保留**（保存 HTML、收藏、导出 PDF 时都随正文保留）：
+
+1. **选词与数量**：只选本篇原文里真实出现的雅思重点词与短语，分三类（可分 2–3 组，组名可按本篇调整）：
+   - 核心学术动词（如 `incorporate`、`displace`）；
+   - 核心名词与形容词（含**熟词僻义**，如 `appreciate` = 意识到、`volunteer` = 主动提出）；
+   - 主题词与高频短语搭配（如 `habitat`、`contribute to`、`in the face of`）。
+   数量按篇幅：约 200 词的短文选 20–30 条；800 词左右的长篇选 40–60 条。不选过于基础的单词凑数（固定短语除外）。
+2. **原文标注与单词表双向对应**：
+   - 单词表每一行的目标词/短语，至少有一处在本篇 `<p class="en">` 中被 `<u class="v">…</u>` 标出；同一重点词在原文多次出现时都标上。
+   - `<u class="v">` 里写**原文实际词形/大小写**（如 `confronted`），表格「词汇」列写**词目原形或短语**（如 `confront`、`in the face of`）。
+   - 先标长短语、再标单词，**同一处文字不重叠、不嵌套两层 `<u class="v">`**（已标 `<u class="v">contribute to</u>` 就不再给里面的 `contribute` 单独套一层）。
+   - 重点词落在长难句 `<mark>…</mark>` 里时，把 `<u class="v">` 放在 `<mark>` **内部**（黄底 + 青绿下划线叠加显示）；`<sup class="no">` 编号外面不要包 `<u>`。
+3. **每行字段固定**：`序号 | 词汇（词目） | 词性与中文释义 | 常见搭配`。释义写清词性、本文义项与熟词僻义；搭配给 2–3 个常用组合并附中文（优先包含文中搭配 + 雅思常见同义替换）。
+4. 原文确有笔误时，在单词表前放「原文笔误与数据说明」表（`<table class="et">`），正文仍照录不改。
+5. 选词细则、标注边界与自检方法见 `references/vocabulary.md`；HTML class 结构见 `assets/template.html`。
+
+## 六、长难句拆解
 
 - 每篇挑 3–5 处（多从句、并列、非谓语、省略、插入语、多重后置定语、超过约 25 词），编号 ①②③，与卡片一一对应。
 - 整句**只出现一次**：左栏句子/从句级框架，右栏原词（词序不变），词下彩色下划线 + 文字标签标成分。
@@ -56,7 +77,7 @@ description: 把英语阅读材料转成中文：逐篇给出原文与中文翻�
 - 长行在成分边界换行，不缩字号压行。
 - 分析顺序、从句分类、完整范例见 `references/sentence-analysis.md`。
 
-## 六、版式与输出
+## 七、版式与输出
 
 - A4，页边距约 13mm；中文宋体/PingFang，英文 Georgia；正文 10–10.5pt。
 - 用 **HTML + headless Chrome** 打印 PDF（不用 Word）：高亮、下划线、卡片分页都更好控制。
@@ -67,17 +88,20 @@ description: 把英语阅读材料转成中文：逐篇给出原文与中文翻�
 - 文档元信息只写**文章主题 + 用途**：不要学校名、考试名称、学年学期、年级班级、原卷页码、考场须知。
 - CSS 骨架、分页配方、排错与验收见 `references/layout-pdf.md`。
 
-## 七、交付前检查
+## 八、交付前检查
 
-- [ ] 每篇文章独立成块，块内顺序是 原文译文 → 题目答案 → 对错分析 → 长难句
+- [ ] 每篇文章独立成块，块内顺序是 原文译文 →（题目答案）→（对错分析）→（勘误表）→ 雅思重点词汇单词表 → 长难句
 - [ ] 原文与译文逐段对应，无漏段、并段、错序
+- [ ] 每篇都保留了完整单词表（含中文释义与常见搭配），未用「见原文」替代
+- [ ] 单词表每个词条都在本篇 `<p class="en">` 里有对应 `<u class="v">` 标注，且 `<u>` 无嵌套、未混入译文或表格
 - [ ] 答案都能指回原文句子；错项说明了错因
 - [ ] 对错分析只出现在有作答信息时，且归因到具体错误类型
 - [ ] 高亮编号与拆解卡片编号一致
 - [ ] 渲染后逐页看图：无溢出、无裁切、无孤行标题、无大面积空白页
 
-## 八、资源
+## 九、资源
 
+- `references/vocabulary.md` — 雅思重点词选词、原文 `<u class="v">` 标注规则、单词表与勘误表结构、自检方法
 - `references/sentence-analysis.md` — 分析顺序、从句分类、展示规则、范例
 - `references/paper-workflow.md` — 题块字段、题型解法、干扰项套路、错因分类
 - `references/layout-pdf.md` — 版式规格、CSS、分页、Chrome 渲染与排错

@@ -143,7 +143,7 @@ WSL、Alpine、FreeBSD、Termux、只有 Safari 的 Mac、锁权限的公司电�
 
 ## 用法示例
 
-> 把这篇英语文章翻成中文，复杂长难句高亮，文末单独拆解。
+> 把这篇英语文章翻成中文，标出雅思重点词并写中文释义和常见搭配，复杂长难句高亮，文末单独拆解。
 
 > 这份英语试卷（扫描件）：逐篇翻成中文，题目和选项都要中英对照，给出答案和解析，再按每篇做长难句分析。
 
@@ -155,10 +155,11 @@ WSL、Alpine、FreeBSD、Termux、只有 Safari 的 Mac、锁权限的公司电�
 
 ```
 文章 1：<主题>
-  1. 原文 + 译文          英译中，逐段对照
-  2. 题目 · 选项 · 答案    题干与选项中英对照、答案、原文定位解析
+  1. 原文 + 译文          英译中逐段对照；雅思重点词用青绿下划线标在原文中
+  2. 题目 · 选项 · 答案    题干与选项中英对照、答案、原文定位解析（附题时才有）
   3. 作答对错分析          仅在提供作答时：逐题对错、错因归类、纠正提示
-  4. 长难句拆解            左栏句法框架 / 右栏原词，彩色下划线标成分
+  4. 雅思重点词汇（单词表） 每篇必有：词汇、词性与中文释义（含熟词僻义）、常见搭配
+  5. 长难句拆解            左栏句法框架 / 右栏原词，彩色下划线标成分
 ```
 
 多篇文章按同样结构逐篇重复；没有的环节直接省略。
@@ -166,6 +167,8 @@ WSL、Alpine、FreeBSD、Termux、只有 Safari 的 Mac、锁权限的公司电�
 ## 特点
 
 - **以译为主**：原文照录不改写，译文准确优先于文采，保留因果、对比、程度与挂接关系。
+- **雅思重点词 + 完整单词表**：原文用青绿色下划线 `<u class="v">` 标重点词，每篇后保留「词汇 + 词性释义 + 常见搭配」单词表（含熟词僻义），收藏和导出 PDF 都完整保留。
+- **原文笔误照录并勘误**：`rat`、`rage` 等原文笔误不偷偷改，正文照录并在单词表前的勘误表说明。
 - **长难句单次呈现**：一个句子只出现一次，左侧标句子/从句级框架，右侧保留原词序，不重复三遍同一句话。
 - **题目可核对**：题干、选项都翻译，答案指回原文句子，并说明干扰项错在哪。
 - **可直接打印**：HTML + headless Chrome 渲染 A4 PDF，卡片与题块不跨页，标题不孤行。
@@ -217,6 +220,7 @@ english-reading-analysis/
 │   ├── plugin.json                # Claude Code 插件清单
 │   └── marketplace.json           # 插件市场条目
 ├── references/
+│   ├── vocabulary.md              # 雅思重点词选词、<u class="v"> 标注规则、单词表与勘误表
 │   ├── sentence-analysis.md       # 长难句：分析顺序、从句分类、展示规则、范例
 │   ├── paper-workflow.md          # 试卷：题块字段、题型解法、干扰项、错因分类
 │   ├── layout-pdf.md              # 版式：CSS、分页、渲染命令、排错
@@ -241,7 +245,7 @@ english-reading-analysis/
 
 ## English
 
-An Agent Skill that turns English reading passages and exam papers into a Chinese study document: paragraph-by-paragraph translation, question and option translation with answers and source-line explanations, error analysis, long-sentence syntax breakdown, and a print-ready A4 PDF.
+An Agent Skill that turns English reading passages and exam papers into a Chinese study document: paragraph-by-paragraph translation with inline IELTS vocabulary marking (`<u class="v">`) and a per-passage word list with meanings and common collocations, question and option translation with answers and source-line explanations, error analysis, long-sentence syntax breakdown, and a print-ready A4 PDF.
 
 Install once, use in 20 agents:
 

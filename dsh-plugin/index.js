@@ -102,9 +102,20 @@ const HTML_CONTRACT = `
 样式已经由模板提供，你只需要用下面这些现成的 class：
 
 - 篇标题：<h2>文章 N<span class="en">主题（中文）</span></h2>
-- 每段：<div class="para"><p class="en">英文原文</p><p class="zh">中文译文</p></div>
-- 长难句在原文里用 <mark>句子</mark><sup class="no">①</sup> 标出，编号与后面卡片对应
+- 每段：<div class="para"><p class="en">英文原文（重点词用 <u class="v">原文词形</u> 标出）</p><p class="zh">中文译文</p></div>
+- 长难句在原文里用 <mark>句子</mark><sup class="no">①</sup> 标出，编号与后面卡片对应；长难句内的重点词写成 <mark>…<u class="v">词</u>…</mark>（<u class="v"> 在 mark 内、不跨边界、不嵌套）
 - 分块小标题：<h3 class="blk">题目 · 选项 · 答案<span class="n">1–3</span></h3>
+- 雅思重点词汇单词表（每篇必输出，放在题目/对错分析之后、长难句拆解之前，完整保留不得省略；有笔误时在其前加 table.et 勘误表）：
+  <h3 class="blk">雅思重点词汇<span class="n">共 N 条 ｜ 原文青绿下划线一一对应</span></h3>
+  <h4 class="vgrp">一、核心学术动词</h4>
+  <table class="vt">
+    <colgroup><col class="c-idx"><col class="c-w"><col class="c-m"><col></colgroup>
+    <thead><tr class="vhead"><th>#</th><th>词汇</th><th>词性与中文释义</th><th>常见搭配</th></tr></thead>
+    <tbody><tr class="vrow"><td class="idx">1</td><td class="w">词目原形</td><td class="m">v. 中文释义</td><td class="c">搭配一 中文；搭配二 中文</td></tr>
+    …每词一行…</tbody>
+  </table>
+  （另两组 h4.vgrp 为「二、核心名词与形容词」「三、主题词与高频短语搭配」，序号 td.idx 本篇从 1 连续编号；td 不带 class w/m/c 以外的内联样式也可，但保留 class）
+- 勘误表（仅原文有笔误时）：<table class="et"><colgroup><col class="c-o"><col class="c-c"><col></colgroup><tr><th>原文写法</th><th>应为／建议</th><th>说明</th></tr><tr><td><code>原词</code></td><td>正确形式</td><td>说明</td></tr></table>
 - 题目卡片：
   <div class="q">
     <div class="q-h"><span class="qn">1</span><span class="q-en">题干英文</span></div>
@@ -143,11 +154,15 @@ const HTML_CONTRACT = `
   5. .src 照录原句，整句在正文里只出现一次（正文用 <mark> 标出并配 <sup class="no"> 编号）。
   6. 同一份材料重复分析时，卡片数、层级顺序、标签用词必须保持一致。
 
-没有作答信息时不要输出作答对错表；没有题目时不要输出题目块。
+没有作答信息时不要输出作答对错表；没有题目时不要输出题目块。但每篇文章都必须输出「雅思重点词汇」单词表，并在本篇 p.en 中用 <u class="v"> 标出对应词（译文 p.zh、题目块、长难句卡片里不要放 <u class="v">）。
 `
 
-const SYSTEM_PROMPT = (skillBody, sentenceRules) => `${skillBody}
+const SYSTEM_PROMPT = (skillBody, sentenceRules, vocabularyRules) => `${skillBody}
 ${HTML_CONTRACT}
+
+## 雅思重点词汇与单词表细则（必须遵守）
+
+${vocabularyRules}
 
 ## 长难句拆解细则（必须遵守）
 
@@ -175,7 +190,11 @@ export function apply(ctx) {
   }
   // Built per request so editing SKILL.md or the references needs no restart.
   const buildSystemPrompt = () =>
-    SYSTEM_PROMPT(parseFrontmatter(readSkill()).body, readReference('sentence-analysis.md'))
+    SYSTEM_PROMPT(
+      parseFrontmatter(readSkill()).body,
+      readReference('sentence-analysis.md'),
+      readReference('vocabulary.md'),
+    )
 
   ctx.effect(() => {
     const { meta, body } = parseFrontmatter(readSkill())
@@ -339,6 +358,24 @@ export function apply(ctx) {
     }
   }
 
+  // Resolve once per process: the candidate list used to exist (PYTHONS) while
+  // two call sites referenced an undefined singular `PYTHON`, breaking docx
+  // extraction and /pdf with "PYTHON is not defined".
+  let cachedPython = null
+  const resolvePython = async () => {
+    if (cachedPython) return cachedPython
+    for (const candidate of PYTHONS) {
+      try {
+        await runCapture(candidate, ['-c', 'import sys; sys.stdout.write(sys.executable)'])
+        cachedPython = candidate
+        return candidate
+      } catch {
+        // try next interpreter name
+      }
+    }
+    throw new Error('未找到可用的 Python 解释器（尝试了 ' + PYTHONS.join('、') + '）')
+  }
+
   /** Run a child process and collect stdout, or throw with its stderr. */
   const runCapture = (command, args) =>
     new Promise((resolve, reject) => {
@@ -370,7 +407,8 @@ export function apply(ctx) {
       'text = re.sub(r"<[^>]+>", "", xml)',
       'sys.stdout.write(html.unescape(text))',
     ].join('\n')
-    return runCapture(PYTHON, ['-c', script, file])
+    const python = await resolvePython()
+    return runCapture(python, ['-c', script, file])
   }
 
   /** Render the first pages of a PDF to PNGs for a vision-capable model. */
@@ -430,7 +468,7 @@ export function apply(ctx) {
     if (!fragment.trim()) return sendJson(res, 400, { error: 'empty html' })
     const title = String(payload?.title || '英语阅读分析')
     const html = `<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>${title}</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>${title.replace(/[<>]/g, '')}</title>
 <style>${readTemplateCss()}</style></head>
 <body>${fragment}</body></html>`
 
@@ -442,8 +480,9 @@ export function apply(ctx) {
       await writeFile(htmlPath, html, 'utf8')
 
       const script = join(skillDir, 'scripts', 'render_pdf.py')
+      const python = await resolvePython()
       const result = await new Promise((resolve) => {
-        const child = spawn(PYTHON, [script, htmlPath, pdfPath], { stdio: ['ignore', 'pipe', 'pipe'] })
+        const child = spawn(python, [script, htmlPath, pdfPath], { stdio: ['ignore', 'pipe', 'pipe'] })
         let stderr = ''
         child.stdout.on('data', () => {})
         child.stderr.on('data', (chunk) => {

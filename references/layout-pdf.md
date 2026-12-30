@@ -20,7 +20,9 @@
 | 页边距 | 13mm（上下 12–13mm） |
 | 中文 | Songti SC / PingFang SC / Noto Serif CJK SC，正文 10.2–10.5pt，行高 1.55–1.6 |
 | 英文 | Georgia / Times New Roman，10–10.2pt，行高 1.6–1.7 |
-| 高亮 | 底 `#ffe9a8` + 序号角标 |
+| 长难句高亮 | 底 `rgba(255,204,45,.42)` + 序号角标 |
+| 雅思重点词标注 | 原文 `<u class="v">`：青绿 `#23abab` 下划线（`text-underline-offset:2.5px`），可与 `<mark>` 黄底叠加 |
+| 雅思单词表 | `<table class="vt">`：固定布局 4 列（序号 / 词汇 / 词性与中文释义 / 常见搭配），青绿表头，每行 `tr.vrow` 不跨页 |
 | 成分下划线 | 主语蓝、谓语绿、宾语橙、定语从句紫、状语/引导红 |
 | 页脚 | 文档标识；可选页码 |
 
@@ -56,6 +58,13 @@ table.fr td{padding:0.75mm 2mm 0.75mm 2.6mm; font-size:9pt;}
 /* 标题不要孤行 */
 h3.blk{break-after:avoid; page-break-after:avoid; border-bottom:1.5px solid #c9ced6;}
 h2.part{break-before:page;}
+
+/* 雅思重点词与单词表：完整样式已在 assets/template.html 中提供 */
+u.v{text-decoration:underline; text-decoration-color:#23abab; text-decoration-thickness:1.6px; text-underline-offset:2.5px}
+h4.vgrp{break-after:avoid; page-break-after:avoid;}
+table.vt{width:100%; border-collapse:collapse; table-layout:fixed;}
+table.vt td{overflow-wrap:break-word; word-break:break-word;}
+tr.vrow{break-inside:avoid; page-break-inside:avoid;}
 ```
 
 完整可套用的骨架见 `assets/template.html`。
@@ -65,6 +74,7 @@ h2.part{break-before:page;}
 - 第一篇的 `h2` **不要**加 `break-before: page`，否则首页只剩标题。
 - 第二篇及其后加 `break-before: page`，让每篇文章各起一页。
 - 卡片、题块 `break-inside: avoid`；小节标题 `break-after: avoid`。
+- 单词表按「`h4.vgrp` 分组标题 + `table.vt`」逐组自然分页：**只给 `tr.vrow` 单行设 `break-inside: avoid`**，不要给整张 `table.vt` 设 `break-inside: avoid`（40–60 行的长单词表若整表不跨页会被挤到下一页并溢出）。分组标题 `h4.vgrp` 设 `break-after: avoid`，避免标题落在页底、表格跑到下一页。
 - 段落 `break-inside: avoid`，避免英文与译文分居两页；但整页尾部出现大面积空白时，说明该段确实放不下，此时宁可让整段移到下一页，也不要拆分句子。
 - 页面出现"只剩一段说明"的孤页时，把该说明移到所属文章末尾，而不是加更多分页。
 
@@ -133,7 +143,8 @@ google-chrome \
 | 标题孤零零留在页底 | 缺少 break-after | `break-after: avoid` |
 | 首页只剩标题/图例 | 第一篇也加了 break-before | 只给第二篇起加 |
 | 英文与译文被拆到两页 | 段落未设 break-inside | 段落 `break-inside: avoid` |
-| 某页几乎空白 | 卡片或段落过高，avoid 导致整体下移 | 微调内边距/行高（0.2–0.4mm 级）后重渲染 |
+| 某页几乎空白 | 卡片、段落或整张长单词表过高，avoid 导致整体下移 | 微调内边距/行高（0.2–0.4mm 级）；长表格只对 `tr.vrow` 设 avoid，不对 `table.vt` 设 avoid |
+| 单词表/勘误表右列被裁 | 长英文搭配不换行或 auto 列宽撑破 | `table.vt`/`table.et` 用 `table-layout:fixed` + `<colgroup>` + `td{overflow-wrap:break-word}` |
 | `Bad bounding box in Type 3 glyph` 警告 | 圈号等特殊字形 | 无害，可忽略 |
 
 ## 6. 验收

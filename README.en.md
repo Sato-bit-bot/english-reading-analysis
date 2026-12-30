@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-SKILL.md-8A2BE2)](https://www.skills.sh)
 
-An [Agent Skill](SKILL.md) that turns **English reading passages and exam papers into a Chinese study document**: paragraph-by-paragraph translation, translated questions and options with answers and source-line explanations, wrong-answer analysis, long-sentence syntax breakdown, and a print-ready A4 PDF.
+An [Agent Skill](SKILL.md) that turns **English reading passages and exam papers into a Chinese study document**: paragraph-by-paragraph translation with IELTS key words marked inline (`<u class="v">`) and a preserved per-passage vocabulary list with Chinese meanings and common collocations, translated questions and options with answers and source-line explanations, wrong-answer analysis, long-sentence syntax breakdown, and a print-ready A4 PDF.
 
 Works with any agent that supports the Agent Skills convention (`SKILL.md` plus sibling resource files): **Claude Code, Codex, GitHub Copilot, Cursor, Windsurf, Gemini CLI, OpenCode, Amp, Cline, DeepSeek Harness**, and others.
 
@@ -54,10 +54,11 @@ Document structure, repeated per passage:
 
 ```
 Passage N: <topic>
-  1. Original text + Chinese translation    paragraph-aligned, no rewriting
+  1. Original text + Chinese translation    paragraph-aligned, no rewriting; IELTS words underlined in teal
   2. Questions · options · answers          bilingual, answer traced to the source sentence
   3. Answer / error analysis                only when the student's answers are provided
-  4. Long-sentence breakdown                frame on the left, original word order on the right
+  4. IELTS vocabulary word list             always kept: headword, POS + Chinese meaning, common collocations
+  5. Long-sentence breakdown                frame on the left, original word order on the right
 ```
 
 Rendering to A4 PDF is done locally with headless Chrome; card and question blocks never split across pages.

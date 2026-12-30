@@ -5,7 +5,7 @@ This repository **is an Agent Skill**, not an application or a library. It packa
 ## What this repository is
 
 - `SKILL.md` — the skill definition. Its YAML frontmatter (`name`, `description`) is what an agent's skill loader reads; the body is the working procedure.
-- `references/` — deeper rules loaded on demand: `sentence-analysis.md` (syntax breakdown), `paper-workflow.md` (exam-paper question types and distractors), `layout-pdf.md` (CSS, pagination, rendering), `platform-fallback.md` (what to do when no renderer exists).
+- `references/` — deeper rules loaded on demand: `sentence-analysis.md` (syntax breakdown), `vocabulary.md` (IELTS key words inline marking `<u class="v">` plus the mandatory word list with collocations), `paper-workflow.md` (exam-paper question types and distractors), `layout-pdf.md` (CSS, pagination, rendering), `platform-fallback.md` (what to do when no renderer exists).
 - `assets/template.html` — a fill-in HTML template for the output document.
 - `scripts/render_pdf.py` — renders a local HTML file to an A4 PDF via headless Chrome.
 - `.claude-plugin/` — Claude Code plugin and marketplace manifests. Not needed for other agents.
@@ -14,7 +14,7 @@ There is no build step, no package manager, no dependency manifest, and no compi
 
 ## Capabilities and non-goals
 
-**Does:** translate English passages to Chinese paragraph by paragraph; translate exam-paper questions and options bilingually with answers traced back to source sentences; analyze a student's marked answers and categorize errors; break down long sentences at sentence and clause level; render a print-ready A4 PDF.
+**Does:** translate English passages to Chinese paragraph by paragraph; mark IELTS key words inline (`<u class="v">` teal underline) and keep a per-passage vocabulary table with meanings and common collocations; translate exam-paper questions and options bilingually with answers traced back to source sentences; analyze a student's marked answers and categorize errors; break down long sentences at sentence and clause level; render a print-ready A4 PDF.
 
 **Does not:** rewrite, summarize, or "improve" the source text; invent answer keys that the source does not provide; evaluate essays or writing tasks; handle audio; call any remote service.
 
@@ -32,7 +32,7 @@ Manual equivalent: copy the repository directory to the agent's skills directory
 
 Once installed, invoke it by describing the task in natural language (Chinese or English). Representative requests:
 
-- "把这篇英语文章翻成中文，复杂长难句高亮，文末单独拆解。"
+- "把这篇英语文章翻成中文，标出雅思重点单词并给常见搭配，复杂长难句高亮，文末单独拆解。"
 - "这份英语试卷是扫描件，逐篇翻成中文，题目和选项中英对照，给答案和解析。"
 - "这是我批改过的卷子，把错题分析一下，错因归类，再拆解每篇的难句。"
 
@@ -45,7 +45,8 @@ The agent then follows `SKILL.md` section by section. Output language is Chinese
 3. `python3 scripts/render_pdf.py --check` exits 0 when any renderer is available and 3 when none is. It reports `platform`, `python`, `browser`, `weasyprint`, `wkhtmltopdf`, `pdftoppm`, `pdfinfo`, and a `status` line of `ready for PDF rendering`, `ready, but DEGRADED`, or `NO RENDERER`. On Windows it looks in the registry "App Paths" keys and the standard `Program Files`, `Program Files (x86)` and `%LOCALAPPDATA%` install roots, because Chrome and Edge are normally **not** on `PATH` there.
 4. `python3 scripts/render_pdf.py --help` runs on the standard library alone — no third-party imports.
 5. For Claude Code specifically: `claude plugin validate .` prints `✔ Validation passed`.
-6. CI job `cross-platform` runs the same smoke render (`.github/workflows/cross-platform.yml`, `tests/smoke.html`) on `ubuntu-latest`, `macos-latest` and `windows-latest`. A green badge means PDF rendering really works on all three systems, not just on the author's machine.
+6. Run `node dsh-plugin/sync-skill.mjs` then `node tests/vocab-smoke.mjs` to verify the vocabulary rules reach both the skill prompt and the DSH panel prompt, and that `template.html` renders/preserves `<u class="v">` and the word list.
+7. CI job `cross-platform` runs the same smoke render (`.github/workflows/cross-platform.yml`, `tests/smoke.html`) on `ubuntu-latest`, `macos-latest` and `windows-latest`. A green badge means PDF rendering really works on all three systems, not just on the author's machine.
 
 ## Constraints when modifying this repository
 

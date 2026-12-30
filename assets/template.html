@@ -135,6 +135,37 @@
          font-family:var(--font-head); font-size:7.8pt; color:#b3a496;
          display:flex; justify-content:space-between}
 
+
+  /* 雅思重点词汇：原文青绿色下划线 + 独立单词表（与译文/长难句共存） */
+  u.v{text-decoration:underline; text-decoration-color:var(--teal,#23abab);
+      text-decoration-thickness:1.6px; text-underline-offset:2.5px}
+  h4.vgrp{font-family:var(--font-head); font-size:10.4pt; font-weight:600; margin:4mm 0 1.8mm;
+          color:#145c5c; break-after:avoid; page-break-after:avoid}
+  table.vt{width:100%; border-collapse:collapse; table-layout:fixed; font-size:9pt;
+           margin:0 0 2.8mm; font-family:var(--font-cn)}
+  table.vt col.c-idx{width:11mm}
+  table.vt col.c-w{width:27mm}
+  table.vt col.c-m{width:48mm}
+  table.vt th,table.vt td{border:1px solid var(--line,#e4d8c4); padding:1.5mm 2.2mm;
+           vertical-align:top; text-align:left; line-height:1.52;
+           overflow-wrap:break-word; word-break:break-word}
+  table.vt th{background:#e3f3f2; font-family:var(--font-head); font-weight:600;
+              font-size:8.6pt; color:#145c5c; text-align:center}
+  table.vt td.idx{font-family:var(--font-head); text-align:center; color:#23abab; font-weight:600; white-space:nowrap}
+  table.vt td.w{font-family:var(--font-body); font-weight:600; font-size:9.8pt; color:#145c5c}
+  table.vt td.m{color:#3a322b}
+  table.vt td.c{color:#4a4038}
+  tr.vrow{break-inside:avoid; page-break-inside:avoid}
+  table.et{width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.8pt;
+           margin:2mm 0 3mm; font-family:var(--font-cn)}
+  table.et col.c-o{width:38mm}
+  table.et col.c-c{width:42mm}
+  table.et th,table.et td{border:1px solid var(--line,#e4d8c4); padding:1.3mm 2mm;
+           text-align:left; line-height:1.45; vertical-align:top;
+           overflow-wrap:break-word; word-break:break-word}
+  table.et th{background:#efe5d2; font-family:var(--font-head); font-weight:600; font-size:8.4pt; text-align:center}
+  table.et td code{font-family:Georgia,serif; font-size:9pt; color:#b83227; font-weight:700}
+
   /* Print on white: the cream tint is a screen affordance, not toner. */
   @media print{ body{background:#fff} }
 </style>
@@ -142,17 +173,18 @@
 <body>
 
 <h1>英语阅读分析：{{TITLE}}</h1>
-<div class="sub">全文翻译 · 长难句拆解 · 题目解析　｜　原文照录，未作改写</div>
+<div class="sub">全文翻译 · 雅思重点词汇与搭配 · 长难句拆解 · 题目解析　｜　原文照录，未作改写</div>
 <div class="rule"></div>
-<div class="legend"><b>阅读方式</b>　黄色高亮＝复杂长难句，编号对应本篇拆解卡片；每段先原文后译文。</div>
+<div class="legend"><b>阅读方式</b>　黄色高亮＝复杂长难句，编号对应本篇拆解卡片；<u class="v">青绿色下划线</u>＝雅思重点词（释义与常见搭配见本篇「雅思重点词汇」单词表）；每段先原文后译文。</div>
 
 <!-- ===== 一篇 = 一个 section ===== -->
 <h2>文章 1<span class="en">{{TOPIC}}</span></h2>
 
 <div class="para">
-  <p class="en">{{EN_PARAGRAPH_1}}</p>
+  <p class="en">{{EN_PARAGRAPH_1_WITH_U_V}}</p>
   <p class="zh">{{ZH_PARAGRAPH_1}}</p>
 </div>
+<!-- {{EN_PARAGRAPH_1_WITH_U_V}} 示例：…<mark>Children <u class="v">harbor</u> misconceptions about</mark><sup class="no">①</sup>… <u class="v">In the face of</u> media coverage…（先长短语后单词、<u class="v"> 不嵌套、不跨 </mark> 边界） -->
 
 <h3 class="blk">题目 · 选项 · 答案<span class="n">1–3</span></h3>
 
@@ -173,6 +205,52 @@
   <tr><th>题号</th><th>作答</th><th>参考答案</th><th>判定</th><th>错因</th></tr>
   <tr><td>1</td><td>A</td><td>A</td><td class="ok">✓</td><td>—</td></tr>
   <tr><td>2</td><td>B</td><td>D</td><td class="no">✗</td><td>词义误判</td></tr>
+  </tbody>
+</table>
+
+<!-- ===== 每篇必保留：雅思重点词汇单词表（放在长难句拆解之前；有笔误时前面加 table.et 勘误表） ===== -->
+<h3 class="blk">雅思重点词汇<span class="n">共 {{VOCAB_COUNT}} 条 ｜ 原文青绿下划线一一对应 ｜ 完整保留单词表</span></h3>
+
+<h4 class="vgrp">一、核心学术动词</h4>
+<table class="vt">
+  <colgroup><col class="c-idx"><col class="c-w"><col class="c-m"><col></colgroup>
+  <thead><tr class="vhead"><th>#</th><th>词汇</th><th>词性与中文释义</th><th>常见搭配</th></tr></thead>
+  <tbody>
+  <tr class="vrow">
+    <td class="idx">1</td>
+    <td class="w">{{VOCAB_WORD_1}}</td>
+    <td class="m">{{VOCAB_MEANING_1}}</td>
+    <td class="c">{{VOCAB_COLLOCATIONS_1}}</td>
+  </tr>
+  </tbody>
+</table>
+
+<h4 class="vgrp">二、核心名词与形容词</h4>
+<table class="vt">
+  <colgroup><col class="c-idx"><col class="c-w"><col class="c-m"><col></colgroup>
+  <thead><tr class="vhead"><th>#</th><th>词汇</th><th>词性与中文释义</th><th>常见搭配</th></tr></thead>
+  <tbody>
+  <tr class="vrow">
+    <td class="idx">2</td>
+    <td class="w">{{VOCAB_WORD_2}}</td>
+    <td class="m">{{VOCAB_MEANING_2}}</td>
+    <td class="c">{{VOCAB_COLLOCATIONS_2}}</td>
+  </tr>
+  </tbody>
+</table>
+
+<h4 class="vgrp">三、主题词与高频短语搭配</h4>
+<table class="vt">
+  <colgroup><col class="c-idx"><col class="c-w"><col class="c-m"><col></colgroup>
+  <thead><tr class="vhead"><th>#</th><th>词汇</th><th>词性与中文释义</th><th>常见搭配</th></tr></thead>
+  <tbody>
+  <tr class="vrow">
+    <td class="idx">3</td>
+    <td class="w">{{VOCAB_WORD_3}}</td>
+    <td class="m">{{VOCAB_MEANING_3}}</td>
+    <td class="c">{{VOCAB_COLLOCATIONS_3}}</td>
+  </tr>
+  </tbody>
 </table>
 
 <h3 class="blk">长难句拆解<span class="n">①–②</span></h3>
@@ -195,7 +273,7 @@
   <div class="kp"><b>高频考点</b>{{EXAM_POINTS}}</div>
 </div>
 
-<footer><span>依据原文逐句翻译，未增删内容。</span><span>英语阅读分析</span></footer>
+<footer><span>依据原文逐句翻译，未增删内容；雅思重点词汇与常见搭配随文保留。</span><span>英语阅读分析</span></footer>
 
 </body>
 </html>

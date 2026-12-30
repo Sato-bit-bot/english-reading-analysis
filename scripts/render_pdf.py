@@ -222,7 +222,7 @@ def pdf_page_count(path: Path) -> int | None:
         return None
     try:
         out = subprocess.run(
-            [pdfinfo, str(path)], capture_output=True, text=True, timeout=30
+            [pdfinfo, str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30
         ).stdout
     except (OSError, subprocess.SubprocessError):
         return None
