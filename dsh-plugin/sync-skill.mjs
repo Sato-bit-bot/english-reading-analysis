@@ -31,5 +31,7 @@ for (const entry of required) {
 
 // The screenshots only serve the README; keep the package lean.
 rmSync(join(target, 'assets', 'screenshots'), { recursive: true, force: true })
+// Never ship Python bytecode caches compiled during local PDF tests.
+rmSync(join(target, 'scripts', '__pycache__'), { recursive: true, force: true })
 
 console.log(`synced skill -> ${target}`)
