@@ -5,3 +5,4 @@ __pycache__/
 # DSH 插件包内由 sync-skill.mjs 生成，不入库
 dsh-plugin/skills/
 dsh-plugin/node_modules/
+release/
